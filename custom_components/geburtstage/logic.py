@@ -15,54 +15,54 @@ from typing import Any
 DEFAULT_TEXTS: dict[str, dict[str, list[str]]] = {
     "de": {
         "personal": [
-            "{gruss}, alles Gute zum {alter}. Geburtstag! 🎂 Bleib gesund und lass dich heute richtig feiern!",
-            "{gruss}, herzlichen Glückwunsch zum Geburtstag! 🎉 Ich wünsche dir ein wunderbares neues Lebensjahr.",
-            "{gruss}, zum {alter}. Geburtstag wünsche ich dir von Herzen alles Liebe, Glück und Gesundheit! 🎈",
+            "{gruss}, alles Gute zum {alter}. Geburtstag! 🎂 {Ich wünsche|Wir wünschen} dir Gesundheit und einen Tag, an dem du richtig gefeiert wirst!",
+            "{gruss}, herzlichen Glückwunsch zum Geburtstag! 🎉 {Ich wünsche|Wir wünschen} dir ein wunderbares neues Lebensjahr.",
+            "{gruss}, zum {alter}. Geburtstag {wünsche ich|wünschen wir} dir von Herzen alles Liebe, Glück und Gesundheit! 🎈",
             "Happy Birthday, {name}! 🥳 Genieße deinen Ehrentag und lass es dir richtig gut gehen!",
-            "{gruss}, ein neues Lebensjahr beginnt – ich wünsche dir, dass all deine Wünsche in Erfüllung gehen. 🎁 Alles Gute!",
+            "{gruss}, ein neues Lebensjahr beginnt – {ich wünsche|wir wünschen} dir, dass all deine Wünsche in Erfüllung gehen. 🎁 Alles Gute!",
             "{gruss}, heute ist dein Ehrentag! 🎂 Alles Liebe zum Geburtstag und einen tollen Tag.",
             "{gruss}, {alter} Jahre jung – alles Gute zum Geburtstag! 🥂",
-            "{gruss}, ich denke heute besonders an dich und wünsche dir einen wunderschönen Geburtstag! 💐",
+            "{gruss}, {ich denke|wir denken} heute besonders an dich und {wünsche|wünschen} dir einen wunderschönen Geburtstag! 💐",
             "{gruss}, auf dich und auf das neue Lebensjahr: Prost und alles Gute zum Geburtstag! 🥂",
-            "{gruss}, Glück, Gesundheit und viele schöne Momente – das wünsche ich dir zum Geburtstag! 🍀",
+            "{gruss}, Glück, Gesundheit und viele schöne Momente – das {wünsche ich|wünschen wir} dir zum Geburtstag! 🍀",
         ],
         "formal": [
-            "{gruss}, zu Ihrem Geburtstag gratuliere ich Ihnen sehr herzlich und wünsche Ihnen alles Gute, Gesundheit und Erfolg.",
-            "{gruss}, zum {alter}. Geburtstag übermittle ich Ihnen meine herzlichsten Glückwünsche.",
-            "{gruss}, ich wünsche Ihnen zu Ihrem Geburtstag einen schönen Tag im Kreise Ihrer Liebsten und für das neue Lebensjahr alles Gute.",
+            "{gruss}, zu Ihrem Geburtstag {gratuliere ich|gratulieren wir} Ihnen sehr herzlich und {wünsche|wünschen} Ihnen alles Gute, Gesundheit und Erfolg.",
+            "{gruss}, zum {alter}. Geburtstag {übermittle ich|übermitteln wir} Ihnen {meine|unsere} herzlichsten Glückwünsche.",
+            "{gruss}, {ich wünsche|wir wünschen} Ihnen zu Ihrem Geburtstag einen schönen Tag im Kreise Ihrer Liebsten und für das neue Lebensjahr alles Gute.",
             "{gruss}, herzliche Glückwünsche zum Geburtstag! Bleiben Sie gesund und zuversichtlich.",
-            "{gruss}, zu Ihrem Ehrentag sende ich Ihnen die besten Wünsche für Glück, Gesundheit und Zufriedenheit.",
+            "{gruss}, zu Ihrem Ehrentag {sende ich|senden wir} Ihnen die besten Wünsche für Glück, Gesundheit und Zufriedenheit.",
             "{gruss}, alles Gute zum Geburtstag! Mögen sich im neuen Lebensjahr all Ihre Wünsche erfüllen.",
-            "{gruss}, anlässlich Ihres Geburtstags wünsche ich Ihnen von Herzen alles Gute und viel Freude.",
-            "{gruss}, ich gratuliere Ihnen herzlich zum {alter}. Geburtstag und wünsche Ihnen ein erfolgreiches neues Lebensjahr.",
+            "{gruss}, anlässlich Ihres Geburtstags {wünsche ich|wünschen wir} Ihnen von Herzen alles Gute und viel Freude.",
+            "{gruss}, {gratuliere ich|gratulieren wir} Ihnen herzlich zum {alter}. Geburtstag und {wünsche|wünschen} Ihnen ein erfolgreiches neues Lebensjahr.",
             "{gruss}, zu Ihrem Geburtstag die besten Wünsche – genießen Sie diesen besonderen Tag.",
-            "{gruss}, ich wünsche Ihnen einen wunderschönen Geburtstag sowie Gesundheit und Wohlergehen im kommenden Lebensjahr.",
+            "{gruss}, {ich wünsche|wir wünschen} Ihnen einen wunderschönen Geburtstag sowie Gesundheit und Wohlergehen im kommenden Lebensjahr.",
         ],
     },
     "en": {
         "personal": [
-            "{greeting}, happy {age_ordinal} birthday! 🎂 Stay healthy and enjoy your day!",
-            "{greeting}, congratulations on your birthday! 🎉 I wish you a wonderful new year of life.",
+            "{greeting}, happy {age_ordinal} birthday! 🎂 {I wish|We wish} you good health and a great day!",
+            "{greeting}, congratulations on your birthday! 🎉 {I wish|We wish} you a wonderful new year of life.",
             "{greeting}, all the best for your birthday – love, luck and good health! 🎈",
             "Happy Birthday, {first_name}! 🥳 Enjoy your special day!",
             "{greeting}, a new year begins – may all your wishes come true. 🎁 Happy birthday!",
-            "{greeting}, today is your day! 🎂 Wishing you a fantastic birthday.",
+            "{greeting}, today is your day! 🎂 {I wish|We wish} you a fantastic birthday.",
             "{greeting}, {age} years young – happy birthday! 🥂",
-            "{greeting}, I'm thinking of you today and wish you a wonderful birthday! 💐",
+            "{greeting}, {I'm|we're} thinking of you today and {I wish|we wish} you a wonderful birthday! 💐",
             "{greeting}, cheers to you and the year ahead – happy birthday! 🥂",
-            "{greeting}, luck, health and lots of beautiful moments – that's what I wish you for your birthday! 🍀",
+            "{greeting}, luck, health and lots of beautiful moments – that's what {I wish|we wish} you for your birthday! 🍀",
         ],
         "formal": [
-            "{greeting}, please accept my warmest congratulations on your birthday and my best wishes for health and success.",
-            "{greeting}, on the occasion of your {age_ordinal} birthday I send you my very best wishes.",
-            "{greeting}, I wish you a lovely day among your loved ones and all the best for the coming year.",
+            "{greeting}, please accept {my|our} warmest congratulations on your birthday and {my|our} best wishes for health and success.",
+            "{greeting}, on the occasion of your {age_ordinal} birthday {I send|we send} you {my|our} very best wishes.",
+            "{greeting}, {I wish|we wish} you a lovely day among your loved ones and all the best for the coming year.",
             "{greeting}, warmest birthday wishes! May you stay healthy and confident.",
-            "{greeting}, on your special day I send you my best wishes for happiness, health and contentment.",
+            "{greeting}, on your special day {I send|we send} you {my|our} best wishes for happiness, health and contentment.",
             "{greeting}, happy birthday! May all your wishes come true in the coming year.",
-            "{greeting}, on your birthday I sincerely wish you all the best and much joy.",
-            "{greeting}, congratulations on your {age_ordinal} birthday – I wish you a successful year ahead.",
+            "{greeting}, on your birthday {I wish|we wish} you all the best and much joy.",
+            "{greeting}, congratulations on your {age_ordinal} birthday – {I wish|we wish} you a successful year ahead.",
             "{greeting}, best wishes on your birthday – please enjoy this special day.",
-            "{greeting}, I wish you a wonderful birthday as well as health and well-being in the year to come.",
+            "{greeting}, {I wish|we wish} you a wonderful birthday as well as health and well-being in the year to come.",
         ],
     },
 }
@@ -181,6 +181,10 @@ def describe(person: dict[str, Any], today: date) -> dict[str, Any]:
         "reminder_days_1": person.get("reminder_days_1"),
         "reminder_days_2": person.get("reminder_days_2"),
         "reminder_days": reminders,
+        "signature_id": person.get("signature_id", ""),
+        "voice": person.get("voice", ""),
+        "ai_note": person.get("ai_note", ""),
+        "custom_texts": person.get("custom_texts"),
     }
 
 
@@ -192,6 +196,16 @@ def sort_key(desc: dict[str, Any]) -> tuple[int, str]:
 # --------------------------------------------------------------------------- #
 # Message building
 # --------------------------------------------------------------------------- #
+
+
+VOICES = ("ich", "wir")
+_VOICE = re.compile(r"\{([^{}|]*)\|([^{}|]*)\}")
+
+
+def apply_voice(template: str, voice: str) -> str:
+    """Resolve ``{I wish|we wish}``: left side for one sender, right side for several."""
+    side = 2 if voice == "wir" else 1
+    return _VOICE.sub(lambda m: m.group(side), template)
 
 
 def render(template: str, context: dict[str, Any]) -> str:
@@ -318,16 +332,23 @@ def build_greeting_message(
     texts: list[str],
     lang: str,
     rng: random.Random | None = None,
+    signature: str = "",
+    voice: str = "ich",
 ) -> str:
     """Render a random congratulation text for a person."""
     template = pick_text(
         texts, desc["turning_age"] is not None, lang, person.get("style", "personal"), rng
     )
-    return render(template, build_context(person, desc, lang, 0))
+    context = build_context(person, desc, lang, 0)
+    context["unterschrift"] = context["signature"] = signature
+    message = render(apply_voice(template, voice), context)
+    if signature and "{unterschrift}" not in template and "{signature}" not in template:
+        message = f"{message}\n{signature}"
+    return message
 
 
 def build_reminder_message(
     person: dict[str, Any], desc: dict[str, Any], template: str, lang: str, days: int
 ) -> str:
     """Render the reminder text."""
-    return render(template, build_context(person, desc, lang, days))
+    return render(apply_voice(template, "ich"), build_context(person, desc, lang, days))

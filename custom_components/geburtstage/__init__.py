@@ -12,7 +12,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
-from .const import DOMAIN, PANEL_URL_PATH, PLATFORMS, STATIC_URL
+from .const import DOMAIN, PANEL_URL_PATH, PLATFORMS, STATIC_URL, integration_name
 from .manager import GeburtstageManager
 from .services import async_register_services
 from .websocket import async_register_websocket
@@ -61,7 +61,7 @@ async def _async_setup_frontend(hass: HomeAssistant) -> None:
             webcomponent_name="geburtstage-panel",
             frontend_url_path=PANEL_URL_PATH,
             module_url=f"{STATIC_URL}/geburtstage-panel.js?v={version}",
-            sidebar_title="Geburtstage",
+            sidebar_title=integration_name(hass.config.language),
             sidebar_icon="mdi:cake-variant",
             require_admin=True,
             config={},
@@ -75,6 +75,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: GeburtstageConfigEntry) 
     manager = GeburtstageManager(hass)
     await manager.async_load()
     entry.runtime_data = manager
+
+    # Up to 1.0 the entry was called "Geburtstage"; a title chosen by the user stays.
+    if entry.title == "Geburtstage":
+        hass.config_entries.async_update_entry(entry, title=integration_name(hass.config.language))
 
     await _async_setup_frontend(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

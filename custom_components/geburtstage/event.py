@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import GeburtstageConfigEntry
-from .const import EVENT_TYPE_BIRTHDAY, EVENT_TYPE_REMINDER
+from .const import EVENT_TYPE_BIRTHDAY, EVENT_TYPE_HOLIDAY, EVENT_TYPE_REMINDER
 from .entity import GeburtstageEntity
 
 
@@ -23,10 +23,10 @@ async def async_setup_entry(
 
 
 class GeburtstageEventEntity(GeburtstageEntity, EventEntity):
-    """Fires ``birthday`` and ``reminder`` events with all details as attributes."""
+    """Fires ``birthday``, ``reminder`` and ``holiday`` events with all details as attributes."""
 
     _attr_icon = "mdi:cake-variant"
-    _attr_event_types = [EVENT_TYPE_BIRTHDAY, EVENT_TYPE_REMINDER]
+    _attr_event_types = [EVENT_TYPE_BIRTHDAY, EVENT_TYPE_REMINDER, EVENT_TYPE_HOLIDAY]
 
     def __init__(self, manager, entry_id: str) -> None:
         super().__init__(manager, entry_id, "events")

@@ -1,5 +1,49 @@
 # Änderungen / Changelog
 
+## [1.1.0] – 2026-12-26
+
+Aus „Geburtstage“ wird **„Grüße & Anlässe“**: Neben Geburtstagen verschickt die Integration jetzt auch Grüße zu Feiertagen und eigenen Anlässen.
+
+### Neu
+- **Feiertage:** Weihnachten, Neujahr und eigene Anlässe, jeweils mit eigenem Datum, Zeitfenster, Titel und Empfängern. Jeder Empfänger bekommt eine zufällige Zeit im Fenster, ein Kanal wird pro Anlass nur einmal beschickt. Alle Anlässe sind zunächst ausgeschaltet.
+- **Empfänger:** Personen oder Gruppen, auch „Alle übernehmen“ aus den Geburtstagen. Je Anlass 10 Texte (persönlich, förmlich, Gruppe) und auf Wunsch eigene Texte pro Empfänger.
+- **Ich- oder Wir-Form:** Texte wie `{ich wünsche|wir wünschen}`, wählbar je Person, Empfänger oder Unterschrift.
+- **Unterschriften:** mehrere, mit Standard-Unterschrift.
+- **Texte pro Person** bei Geburtstagen.
+- **KI (optional):** „Mit KI erzeugen“ über eine `ai_task`-Entität. Übertragen werden nur Anlass, Anredeform und deine Eingabe.
+- **Ereignis `geburtstage_holiday`** für eigene Automationen.
+- Neue Platzhalter: `{anlass}`, `{jahr}`, `{neues_jahr}`, `{unterschrift}`.
+
+### Geändert
+- **Neuer Name „Grüße & Anlässe“.** Die technische Kennung bleibt `geburtstage`: Entitäten, Dienste, Ereignisse, Karte und Daten bleiben unverändert.
+- Neue Gliederung im Panel: **Geburtstage**, **Feiertage**, **Einstellungen**.
+- Die Standardtexte für Geburtstage verwenden die Ich-/Wir-Schreibweise. Ohne Auswahl gilt die Ich-Form; die Vorgabe änderst du unter *Einstellungen*.
+
+### Hinweis zum Update
+Nach dem Update Home Assistant neu starten und den Browser mit **Strg + F5** neu laden.
+
+---
+
+“Geburtstage” becomes **“Greetings & Occasions”**: besides birthdays, the integration now sends greetings for holidays and your own occasions.
+
+### New
+- **Holidays:** Christmas, New Year and own occasions, each with date, time window, title and recipients. Every recipient gets a random time inside the window, and a channel is used only once per occasion. All occasions start switched off.
+- **Recipients:** people or groups, including “Add all” from the birthdays. Ten texts per occasion (personal, formal, group) and optional own texts per recipient.
+- **I or we:** texts such as `{I wish|we wish}`, selectable per person, recipient or signature.
+- **Signatures:** several, with a default.
+- **Own texts per person** for birthdays.
+- **AI (optional):** “Generate with AI” using an `ai_task` entity. Only the occasion, form of address and your input are sent.
+- **Event `geburtstage_holiday`** for your own automations.
+- New placeholders: `{occasion}`, `{year}`, `{new_year}`, `{signature}`.
+
+### Changed
+- **New name “Greetings & Occasions”.** The technical domain stays `geburtstage`: entities, services, events, card and data are unchanged.
+- New panel structure: **Birthdays**, **Holidays**, **Settings**.
+- The default birthday texts use the I/we notation. Without a choice the “I” form applies; change it under *Settings*.
+
+### Update note
+After updating, restart Home Assistant and reload the browser with **Ctrl + F5**.
+
 ## [1.0.1] – 2026-11-12
 
 ### Verbessert

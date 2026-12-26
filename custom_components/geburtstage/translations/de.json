@@ -2,12 +2,12 @@
   "config": {
     "step": {
       "user": {
-        "title": "Geburtstage",
-        "description": "Richtet das Geburtstagsmanagement ein. Danach findest du in der Seitenleiste den Eintrag **Geburtstage**, um Personen anzulegen, Benachrichtigungen zu wählen und die Nachrichtentexte zu bearbeiten."
+        "title": "Grüße & Anlässe",
+        "description": "Richtet Grüße zu Geburtstagen, Feiertagen und eigenen Anlässen ein. Danach findest du in der Seitenleiste den Eintrag **Grüße & Anlässe**, um Personen anzulegen, Benachrichtigungen zu wählen und die Nachrichtentexte zu bearbeiten."
       }
     },
     "abort": {
-      "single_instance_allowed": "Geburtstage ist bereits eingerichtet."
+      "single_instance_allowed": "Grüße & Anlässe ist bereits eingerichtet."
     }
   },
   "entity": {
@@ -26,7 +26,8 @@
           "event_type": {
             "state": {
               "birthday": "Geburtstag",
-              "reminder": "Erinnerung"
+              "reminder": "Erinnerung",
+              "holiday": "Feiertagsgruß"
             }
           }
         }

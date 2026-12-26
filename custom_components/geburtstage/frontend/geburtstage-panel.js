@@ -1,9 +1,16 @@
 /* Geburtstage – sidebar panel (vanilla web component, no external dependencies) */
 
+// Same cache-busting query as this file, so both are always updated together.
+// Do not use a top-level await here: Home Assistant would create the element before
+// it is defined, and the panel would stay empty.
+const holidaysModule = import(`./geburtstage-holidays.js${new URL(import.meta.url).search}`);
+
 const TEXTS = {
   de: {
-    title: "Geburtstage",
-    tab_persons: "Personen",
+    title: "Grüße & Anlässe",
+    tab_birthdays: "Geburtstage",
+    sub_persons: "Personen",
+    sub_btexts: "Texte & Erinnerungen",
     tab_settings: "Einstellungen",
     add: "Person hinzufügen",
     import: "Import",
@@ -60,12 +67,15 @@ const TEXTS = {
     err_no_target: "Testnachrichten gehen nie an die Person, sondern an dein eigenes Ziel. Lege es in den Einstellungen unter „Erinnerungen und Testnachrichten senden an“ fest.",
     err_send_failed: "Senden über {target} ist fehlgeschlagen. Existiert der Dienst noch? Details im HA-Protokoll.",
     error: "Fehler",
-    s_general: "Allgemein",
-    s_send_time: "Uhrzeit für Gratulationen und Erinnerungen (ab)",
+    s_general: "Versand",
+    s_reminders: "Erinnerungen",
+    s_titles_card: "Gratulation",
+    s_send_hint: "Gilt für Geburtstage und für Anlässe ohne eigene Uhrzeit. Änderungen werden sofort gespeichert.",
+    s_send_time: "Uhrzeit für Grüße und Erinnerungen (ab)",
     s_send_time_end: "Zeitfenster bis (optional)",
     err_window: "Das Zeitfenster muss nach der Startzeit enden (am selben Tag).",
     s_window_hint: "Leer = alle Nachrichten gehen genau zur Uhrzeit links raus. Mit „bis“ wird jede Nachricht zu einer zufälligen Uhrzeit zwischen beiden Zeiten gesendet – wirkt weniger automatisch.",
-    s_reminder_notify: "Erinnerungen und Testnachrichten senden an",
+    s_reminder_notify: "Mein Kanal – für Erinnerungen und Testnachrichten",
     s_auto_reminders: "Erinnerungen automatisch senden",
     s_titles: "Titel der Nachrichten",
     s_greeting_title: "Titel Gratulation",
@@ -95,7 +105,7 @@ const TEXTS = {
     ph_where_reminder: "Erinnerung (in Gratulationen: „heute“)",
     s_reset: "Standard wiederherstellen",
     s_save_texts: "Texte speichern",
-    s_autosave_hint: "Kanal, Zeiten, Titel und Schalter werden sofort gespeichert. Die Gratulationstexte werden mit „Texte speichern“ übernommen.",
+    s_autosave_hint: "Titel, Schalter und Erinnerungstext werden sofort gespeichert. Die Gratulationstexte mit „Texte speichern“.",
     s_event_info:
       "Wer eigene Automationen nutzen möchte: Das Ereignis „Geburtstags-Ereignis“ liefert Name, Alter und den fertigen Text. Bei Personen ohne „automatisch senden“ wird nichts versendet.",
     imp_title: "Import",
@@ -110,8 +120,10 @@ const TEXTS = {
     round: "runder Geburtstag",
   },
   en: {
-    title: "Birthdays",
-    tab_persons: "People",
+    title: "Greetings & Occasions",
+    tab_birthdays: "Birthdays",
+    sub_persons: "People",
+    sub_btexts: "Texts & reminders",
     tab_settings: "Settings",
     add: "Add person",
     import: "Import",
@@ -168,12 +180,15 @@ const TEXTS = {
     err_no_target: "Test messages never go to the person but to your own target. Set it in the settings under “Send reminders and test messages to”.",
     err_send_failed: "Sending via {target} failed. Does the service still exist? See the HA log for details.",
     error: "Error",
-    s_general: "General",
+    s_general: "Sending",
+    s_reminders: "Reminders",
+    s_titles_card: "Greeting",
+    s_send_hint: "Applies to birthdays and to occasions without their own time. Changes are saved immediately.",
     s_send_time: "Time for greetings and reminders (from)",
     s_send_time_end: "Time window until (optional)",
     err_window: "The time window must end after the start time (on the same day).",
     s_window_hint: "Empty = all messages are sent exactly at the time on the left. With “until” every message is sent at a random time between both times, which feels less automatic.",
-    s_reminder_notify: "Send reminders and test messages to",
+    s_reminder_notify: "My channel – for reminders and test messages",
     s_auto_reminders: "Send reminders automatically",
     s_titles: "Message titles",
     s_greeting_title: "Greeting title",
@@ -203,7 +218,7 @@ const TEXTS = {
     ph_where_reminder: "Reminder (in greetings: “today”)",
     s_reset: "Restore defaults",
     s_save_texts: "Save texts",
-    s_autosave_hint: "Channel, times, titles and switches are saved immediately. The greeting texts are applied with “Save texts”.",
+    s_autosave_hint: "Titles, switches and the reminder text are saved immediately. The greeting texts with “Save texts”.",
     s_event_info:
       "For your own automations: the “Birthday event” entity delivers name, age and the finished text. Nothing is sent for people without “send automatically”.",
     imp_title: "Import",
@@ -228,6 +243,8 @@ const PLACEHOLDERS = {
     ["{alter}", "Alter, das die Person an diesem Geburtstag erreicht", "40", "both"],
     ["{anrede}", "Anrede der Person (bei „Neutral“ leer)", "Herr · Frau", "both"],
     ["{datum}", "Datum des Geburtstags", "04.11.", "both"],
+    ["{ich wünsche|wir wünschen}", "Ich-/Wir-Form: links steht, was ein Absender schreibt, rechts, was mehrere schreiben", "ich wünsche · wir wünschen", "both"],
+    ["{unterschrift}", "Unterschrift (sonst steht sie automatisch unter der Gratulation)", "Liebe Grüße, Alex", "both"],
     ["{wann}", "Zeitpunkt des Geburtstags", "heute · morgen · übermorgen · in 3 Tagen", "reminder"],
     ["{wird}", "„und wird“ + Alter (leer ohne Geburtsjahr)", "und wird 40", "reminder"],
     ["{tage}", "Anzahl der Tage bis zum Geburtstag", "3", "reminder"],
@@ -241,6 +258,8 @@ const PLACEHOLDERS = {
     ["{age_ordinal}", "Age as ordinal number", "40th", "both"],
     ["{salutation}", "Salutation of the person (empty for “Neutral”)", "Mr. · Ms.", "both"],
     ["{date}", "Date of the birthday", "11/04", "both"],
+    ["{I wish|we wish}", "Singular or plural: left for one sender, right for several", "I wish · we wish", "both"],
+    ["{signature}", "Signature (otherwise it is added below the greeting)", "Best wishes, Alex", "both"],
     ["{when}", "When the birthday is", "today · tomorrow · in 3 days", "reminder"],
     ["{turning}", "“(turning” + age + “)” (empty without year of birth)", "(turning 40)", "reminder"],
     ["{days}", "Number of days until the birthday", "3", "reminder"],
@@ -312,6 +331,21 @@ const STYLE = `
   .ph-chip:hover { background: var(--primary-color); color: var(--text-primary-color, #fff); }
   .ph-example { font-size: 13px; color: var(--secondary-text-color); }
   [hidden] { display: none !important; }
+  .subnav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .subnav button { font: inherit; cursor: pointer; padding: 7px 16px; border-radius: 18px; border: 1px solid var(--divider-color); background: none; color: var(--secondary-text-color); }
+  .subnav button.active { background: var(--primary-color); border-color: var(--primary-color); color: var(--text-primary-color, #fff); }
+  details { margin-bottom: 12px; }
+  summary { cursor: pointer; font-weight: 500; font-size: 14px; padding: 6px 0; }
+  details textarea, dialog textarea { min-height: 180px; }
+  .ai { margin: 4px 0 8px; }
+  .ai-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .ai-row input { flex: 1; min-width: 180px; }
+  .sig-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .sig-row textarea { min-height: 0; }
+  .pick { max-height: 220px; overflow: auto; border: 1px solid var(--divider-color); border-radius: 8px; padding: 10px 10px 0; }
+  .pick label.check { display: flex; align-items: flex-start; gap: 8px; color: var(--primary-text-color); font-size: 14px; }
+  .pick label.check input { width: auto; margin-top: 3px; }
+  .dlg-error { border: 1px solid var(--error-color, #db4437); margin-bottom: 8px; }
   @media (max-width: 720px) {
     .col-hide { display: none; }
     .row { grid-template-columns: 1fr; }
@@ -329,11 +363,14 @@ class GeburtstagePanel extends HTMLElement {
     this._persons = [];
     this._settings = null;
     this._targets = [];
-    this._tab = "persons";
+    this._tab = "birthdays";
     this._sort = { key: "next", dir: 1 };
     this._filter = "";
     this._importRows = [];
     this._built = false;
+    this._holidays = null;
+    this._sub = { birthdays: "persons", holidays: "occasions" };
+    this._aiEntities = [];
   }
 
   set hass(hass) {
@@ -341,8 +378,10 @@ class GeburtstagePanel extends HTMLElement {
     if (!this._built) {
       this._built = true;
       this._lang = (hass.language || "en").toLowerCase().startsWith("de") ? "de" : "en";
-      this._build();
-      this._load();
+      holidaysReady.then(() => {
+        this._build();
+        this._load();
+      });
     }
     if (this._menu) this._menu.hass = hass;
   }
@@ -368,11 +407,14 @@ class GeburtstagePanel extends HTMLElement {
       <style>${STYLE}</style>
       <div class="toolbar"><ha-menu-button></ha-menu-button><h1>${esc(this.t("title"))}</h1></div>
       <div class="tabs">
-        <button class="tab active" data-tab="persons">${esc(this.t("tab_persons"))}</button>
+        <button class="tab active" data-tab="birthdays">${esc(this.t("tab_birthdays"))}</button>
+        <button class="tab" data-tab="holidays">${esc(this.t("tab_holidays"))}</button>
         <button class="tab" data-tab="settings">${esc(this.t("tab_settings"))}</button>
       </div>
       <div class="content">
-        <section id="persons">
+        <section id="birthdays">
+          ${this._subnav("birthdays", ["persons", "btexts"])}
+          <div id="sub-persons">
           <div class="card">
             <div class="bar">
               <input class="grow" id="search" type="search" placeholder="${esc(this.t("search"))}">
@@ -382,6 +424,13 @@ class GeburtstagePanel extends HTMLElement {
             </div>
             <div id="table"></div>
           </div>
+          </div>
+          <div id="sub-btexts" hidden></div>
+        </section>
+        <section id="holidays" hidden>
+          ${this._subnav("holidays", ["occasions", "recipients"])}
+          <div id="sub-occasions"></div>
+          <div id="sub-recipients" hidden></div>
         </section>
         <section id="settings" hidden></section>
       </div>
@@ -410,7 +459,10 @@ class GeburtstagePanel extends HTMLElement {
       this._persons = data.persons;
       this._settings = data.settings;
       this._targets = targets.targets;
+      this._holidays = data.holidays;
+      this._aiEntities = data.ai_entities || [];
       this._renderTable();
+      this._renderHolidays();
       this._renderSettings();
     } catch (err) {
       this._toast(`${this.t("error")}: ${err.message || err}`, true);
@@ -421,16 +473,20 @@ class GeburtstagePanel extends HTMLElement {
     const data = await this._hass.callWS({ type: "geburtstage/list" });
     this._persons = data.persons;
     this._settings = data.settings;
+    this._holidays = data.holidays;
     this._renderTable();
+    this._renderHolidays();
   }
 
   // ---------------------------------------------------------------- events
   _onClick(ev) {
-    const target = ev.target.closest("[data-action],[data-tab],[data-sort]");
+    const target = ev.target.closest("[data-action],[data-tab],[data-sort],[data-sub]");
     if (!target) return;
-    const { action, tab, sort, id } = target.dataset;
+    const { action, tab, sort, id, sub, group } = target.dataset;
+    if (sub) return this._switchSub(group, sub);
     if (tab) return this._switchTab(tab);
     if (sort) return this._setSort(sort);
+    if (action.startsWith("h-")) return this._holidayAction(action, id);
     switch (action) {
       case "add": return this._openDialog(null);
       case "edit": return this._openDialog(this._persons.find((p) => p.id === id));
@@ -444,8 +500,26 @@ class GeburtstagePanel extends HTMLElement {
     this._tab = tab;
     const root = this.shadowRoot;
     root.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
-    root.getElementById("persons").hidden = tab !== "persons";
+    root.getElementById("birthdays").hidden = tab !== "birthdays";
+    root.getElementById("holidays").hidden = tab !== "holidays";
     root.getElementById("settings").hidden = tab !== "settings";
+    // Signature names shown in the recipient list may have changed in the settings.
+    if (tab === "holidays") this._renderHolidays();
+  }
+
+  _subnav(group, names) {
+    return `<div class="subnav">${names
+      .map((name) => `<button type="button" class="${this._sub[group] === name ? "active" : ""}" data-group="${group}" data-sub="${name}">${esc(this.t(`sub_${name}`))}</button>`)
+      .join("")}</div>`;
+  }
+
+  _switchSub(group, sub) {
+    this._sub[group] = sub;
+    const root = this.shadowRoot;
+    root.querySelectorAll(`[data-group="${group}"]`).forEach((button) => {
+      button.classList.toggle("active", button.dataset.sub === sub);
+      root.getElementById(`sub-${button.dataset.sub}`).hidden = button.dataset.sub !== sub;
+    });
   }
 
   _setSort(key) {
@@ -712,6 +786,15 @@ class GeburtstagePanel extends HTMLElement {
           <div class="field"><label>${esc(this.t("reminder_1"))}</label><input id="f_r1" type="number" min="1" max="60" value="${p.reminder_days_1 ?? ""}"><div class="hint">${esc(this.t("reminder_hint"))}</div></div>
           <div class="field"><label>${esc(this.t("reminder_2"))}</label><input id="f_r2" type="number" min="1" max="60" value="${p.reminder_days_2 ?? ""}"></div>
         </div>
+        <div class="row">
+          <div class="field"><label>${esc(this.t("sig"))}</label>${this._signatureSelect("f_sig", p.signature_id)}</div>
+          <div class="field"><label>${esc(this.t("voice"))}</label>${this._voiceSelect("f_voice", p.voice)}</div>
+        </div>
+        <details${p.custom_texts ? " open" : ""}><summary>${esc(this.t("own_texts"))}</summary>
+          <div class="field"><input id="f_note" maxlength="500" placeholder="${esc(this.t("own_note"))}" value="${esc(p.ai_note || "")}"></div>
+          <textarea id="f_texts">${esc((p.custom_texts || []).join("\n"))}</textarea>
+          <div class="hint">${esc(this.t("own_hint"))}</div>
+        </details>
         <div class="preview" id="preview" hidden></div>
       </div>
       <div class="dlg-foot">
@@ -724,6 +807,7 @@ class GeburtstagePanel extends HTMLElement {
       </div></form>`;
     const $ = (id) => dlg.querySelector(`#${id}`);
     this._initCombo(dlg.querySelector("#f_notify"));
+    this._addAi($("f_texts"), () => ({ style: $("f_style").value }), $("f_note"));
     const syncNotify = () => { $("f_notify_wrap").style.opacity = $("f_greet").checked ? "1" : "0.6"; };
     $("f_greet").addEventListener("change", syncNotify);
     syncNotify();
@@ -748,7 +832,12 @@ class GeburtstagePanel extends HTMLElement {
       greeting_notify: this._comboValue($("f_notify")),
       reminder_days_1: num($("f_r1").value),
       reminder_days_2: num($("f_r2").value),
+      signature_id: $("f_sig").value,
+      voice: $("f_voice").value,
+      ai_note: $("f_note").value.trim(),
+      custom_texts: $("f_texts").value.split("\n").map((l) => l.trim()).filter(Boolean),
     };
+    if (!data.custom_texts.length) data.custom_texts = null;
     if (this._editing) data.id = this._editing;
     return data;
   }
@@ -771,6 +860,9 @@ class GeburtstagePanel extends HTMLElement {
       const m = String(err.message || "").match(/via (\S+) failed/);
       return this.t("err_send_failed", { target: m ? m[1] : "" });
     }
+    const known = { "name is required": "err_name", "first_name is required": "err_first", "target is required": "err_target", "date is invalid": "err_date" };
+    const key = known[err && err.message];
+    if (key) return this.t(key);
     return `${this.t("error")}: ${err.message || err}`;
   }
 
@@ -817,65 +909,82 @@ class GeburtstagePanel extends HTMLElement {
 
   // ---------------------------------------------------------------- settings
   _renderSettings() {
+    this._renderGeneral();
+    this._renderBirthdayTexts();
+  }
+
+  _renderGeneral() {
     const el = this.shadowRoot.getElementById("settings");
     const s = this._settings;
     if (!el || !s) return;
     el.innerHTML = `
       <div class="card">
         <h2>${esc(this.t("s_general"))}</h2>
-        <div class="hint" style="margin:-6px 0 12px">${esc(this.t("s_autosave_hint"))}</div>
+        <div class="hint" style="margin:-6px 0 12px">${esc(this.t("s_send_hint"))}</div>
         <div class="row">
           <div class="field"><label>${esc(this.t("s_send_time"))}</label><input id="s_time" type="time" step="60" value="${esc(s.send_time.slice(0, 5))}"></div>
           <div class="field"><label>${esc(this.t("s_send_time_end"))}</label><input id="s_time_end" type="time" step="60" value="${esc((s.send_time_end || "").slice(0, 5))}"><div class="hint">${esc(this.t("s_window_hint"))}</div></div>
         </div>
-        <div class="row">
-          <div class="field"><label>${esc(this.t("s_reminder_notify"))}</label>${this._comboHtml("s_rnotify", s.reminder_notify)}</div>
-        </div>
-        <label class="check"><input id="s_auto" type="checkbox"${s.auto_reminders ? " checked" : ""}> ${esc(this.t("s_auto_reminders"))}</label>
-        <div class="row">
-          <div class="field"><label>${esc(this.t("s_greeting_title"))}</label><input id="s_gtitle" value="${esc(s.greeting_title)}"${s.greeting_title_enabled ? "" : " disabled"}>
-            <label class="check" style="margin:8px 0 0"><input id="s_gtitle_on" type="checkbox"${s.greeting_title_enabled ? " checked" : ""}> ${esc(this.t("s_title_enabled"))}</label></div>
-          <div class="field"><label>${esc(this.t("s_reminder_title"))}</label><input id="s_rtitle" value="${esc(s.reminder_title)}"${s.reminder_title_enabled ? "" : " disabled"}>
-            <label class="check" style="margin:8px 0 0"><input id="s_rtitle_on" type="checkbox"${s.reminder_title_enabled ? " checked" : ""}> ${esc(this.t("s_title_enabled"))}</label></div>
-        </div>
-        <div class="hint" style="margin:-6px 0 12px">${esc(this.t("s_title_hint"))}</div>
-        <div class="field"><label>${esc(this.t("s_reminder_template"))}</label><input id="s_rtemplate" value="${esc(s.reminder_template)}"></div>
-        <div class="hint">${esc(this.t("s_placeholders"))}</div>
+        <div class="field"><label>${esc(this.t("s_reminder_notify"))}</label>${this._comboHtml("s_rnotify", s.reminder_notify)}</div>
       </div>
-      ${this._placeholderCard()}
+      ${this._extrasCard()}`;
+    this._initCombo(el.querySelector("#s_rnotify"), (value) => this._autoSave({ reminder_notify: value }));
+    const value = (id) => el.querySelector(id).value;
+    el.querySelector("#s_time").addEventListener("change", () => this._autoSave({ send_time: `${value("#s_time") || "08:00"}:00` }));
+    el.querySelector("#s_time_end").addEventListener("change", () => this._autoSave({ send_time_end: value("#s_time_end") ? `${value("#s_time_end")}:00` : "" }));
+    this._bindSettingsExtras(el);
+  }
+
+  _renderBirthdayTexts() {
+    const el = this.shadowRoot.getElementById("sub-btexts");
+    const s = this._settings;
+    if (!el || !s) return;
+    el.innerHTML = `
+      <div class="hint" style="margin:0 0 12px">${esc(this.t("s_autosave_hint"))}</div>
       <div class="card">
+        <h2>${esc(this.t("s_reminders"))}</h2>
+        <label class="check"><input id="s_auto" type="checkbox"${s.auto_reminders ? " checked" : ""}> ${esc(this.t("s_auto_reminders"))}</label>
+        <div class="field"><label>${esc(this.t("s_reminder_template"))}</label><input id="s_rtemplate" value="${esc(s.reminder_template)}"></div>
+        <div class="hint" style="margin:-6px 0 12px">${esc(this.t("s_placeholders"))}</div>
+        <div class="field"><label>${esc(this.t("s_reminder_title"))}</label><input id="s_rtitle" value="${esc(s.reminder_title)}"${s.reminder_title_enabled ? "" : " disabled"}>
+          <label class="check" style="margin:8px 0 0"><input id="s_rtitle_on" type="checkbox"${s.reminder_title_enabled ? " checked" : ""}> ${esc(this.t("s_title_enabled"))}</label></div>
+      </div>
+      <div class="card">
+        <h2>${esc(this.t("s_titles_card"))}</h2>
+        <div class="field"><label>${esc(this.t("s_greeting_title"))}</label><input id="s_gtitle" value="${esc(s.greeting_title)}"${s.greeting_title_enabled ? "" : " disabled"}>
+          <label class="check" style="margin:8px 0 0"><input id="s_gtitle_on" type="checkbox"${s.greeting_title_enabled ? " checked" : ""}> ${esc(this.t("s_title_enabled"))}</label></div>
+        <div class="hint" style="margin:-6px 0 16px">${esc(this.t("s_title_hint"))}</div>
         <h2>${esc(this.t("s_texts_personal"))}</h2>
         <textarea id="s_tp">${esc(s.texts_personal.join("\n"))}</textarea>
         <div class="hint">${esc(this.t("s_texts_hint"))}</div>
         <h2 style="margin-top:16px">${esc(this.t("s_texts_formal"))}</h2>
         <textarea id="s_tf">${esc(s.texts_formal.join("\n"))}</textarea>
-        <div class="hint">${esc(this.t("s_texts_hint"))}</div>
+        <div class="hint">${esc(this.t("s_texts_hint"))} ${esc(this.t("voice_hint"))}</div>
         <p class="hint">${esc(this.t("s_event_info"))}</p>
         <div class="bar" style="margin-top:12px">
           <button class="btn" id="s_reset">${esc(this.t("s_reset"))}</button>
           <span class="grow"></span>
           <button class="btn primary" id="s_save">${esc(this.t("s_save_texts"))}</button>
         </div>
-      </div>`;
-    // Everything except the long texts is saved as soon as it is changed.
-    this._initCombo(el.querySelector("#s_rnotify"), (value) => this._autoSave({ reminder_notify: value }));
+      </div>
+      ${this._placeholderCard()}`;
     for (const [on, input, key] of [["#s_gtitle_on", "#s_gtitle", "greeting_title_enabled"], ["#s_rtitle_on", "#s_rtitle", "reminder_title_enabled"]]) {
       el.querySelector(on).addEventListener("change", (ev) => {
         el.querySelector(input).disabled = !ev.target.checked;
         this._autoSave({ [key]: ev.target.checked });
       });
     }
-    const timeValue = (id) => el.querySelector(id).value;
-    el.querySelector("#s_time").addEventListener("change", () => this._autoSave({ send_time: `${timeValue("#s_time") || "08:00"}:00` }));
-    el.querySelector("#s_time_end").addEventListener("change", () => this._autoSave({ send_time_end: timeValue("#s_time_end") ? `${timeValue("#s_time_end")}:00` : "" }));
     el.querySelector("#s_auto").addEventListener("change", (ev) => this._autoSave({ auto_reminders: ev.target.checked }));
     el.querySelector("#s_gtitle").addEventListener("change", (ev) => this._autoSave({ greeting_title: ev.target.value.trim() }));
     el.querySelector("#s_rtitle").addEventListener("change", (ev) => this._autoSave({ reminder_title: ev.target.value.trim() }));
     el.querySelector("#s_rtemplate").addEventListener("change", (ev) => this._autoSave({ reminder_template: ev.target.value.trim() }));
+    for (const [area, style] of [["#s_tp", "personal"], ["#s_tf", "formal"]]) {
+      this._addAi(el.querySelector(area), () => ({ style }));
+    }
     this._lastField = null;
-    el.addEventListener("focusin", (ev) => {
+    el.onfocusin = (ev) => {
       if (ev.target.matches("textarea, #s_rtemplate")) this._lastField = ev.target;
-    });
+    };
     el.querySelectorAll(".ph-chip").forEach((chip) => {
       chip.addEventListener("mousedown", (ev) => ev.preventDefault());
       chip.addEventListener("click", () => this._insertPlaceholder(el, chip.dataset.ph));
@@ -927,34 +1036,23 @@ class GeburtstagePanel extends HTMLElement {
   }
 
   async _saveSettings(reset) {
-    const el = this.shadowRoot.getElementById("settings");
+    const el = this.shadowRoot.getElementById("sub-btexts");
     const lines = (id) => el.querySelector(id).value.split("\n").map((l) => l.trim()).filter(Boolean);
-    const settings = {
-      send_time: `${el.querySelector("#s_time").value || "08:00"}:00`,
-      send_time_end: el.querySelector("#s_time_end").value ? `${el.querySelector("#s_time_end").value}:00` : "",
-      reminder_notify: this._comboValue(el.querySelector("#s_rnotify")),
-      auto_reminders: el.querySelector("#s_auto").checked,
-      greeting_title: el.querySelector("#s_gtitle").value.trim(),
-      reminder_title: el.querySelector("#s_rtitle").value.trim(),
-      greeting_title_enabled: el.querySelector("#s_gtitle_on").checked,
-      reminder_title_enabled: el.querySelector("#s_rtitle_on").checked,
-      reminder_template: el.querySelector("#s_rtemplate").value.trim(),
-      texts_personal: lines("#s_tp"),
-      texts_formal: lines("#s_tf"),
-    };
-    if (reset) {
-      settings.texts_personal = null;
-      settings.texts_formal = null;
-      settings.reminder_template = null;
-      settings.greeting_title = "";
-      settings.reminder_title = "";
-      settings.greeting_title_enabled = true;
-      settings.reminder_title_enabled = true;
-    }
+    const settings = reset
+      ? {
+          texts_personal: null,
+          texts_formal: null,
+          reminder_template: null,
+          greeting_title: "",
+          reminder_title: "",
+          greeting_title_enabled: true,
+          reminder_title_enabled: true,
+        }
+      : { texts_personal: lines("#s_tp"), texts_formal: lines("#s_tf") };
     try {
       const res = await this._hass.callWS({ type: "geburtstage/settings_set", settings });
       this._settings = res.settings;
-      this._renderSettings();
+      this._renderBirthdayTexts();
       this._toast(this.t("saved"));
     } catch (err) {
       this._toast(this._errorText(err), true);
@@ -1128,4 +1226,8 @@ function parseVcf(text) {
   return out;
 }
 
-customElements.define("geburtstage-panel", GeburtstagePanel);
+const holidaysReady = holidaysModule.then(({ installHolidays }) =>
+  installHolidays(GeburtstagePanel, { esc, panelTexts: TEXTS }),
+);
+
+if (!customElements.get("geburtstage-panel")) customElements.define("geburtstage-panel", GeburtstagePanel);

@@ -10,6 +10,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.setup import async_setup_component
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import (
@@ -336,3 +337,37 @@ async def test_titles_can_be_switched_off(hass: HomeAssistant) -> None:
     assert manager.greeting_title
     assert manager.settings_view()["greeting_title_enabled"] is True
     assert manager.settings_view()["reminder_title_enabled"] is False
+
+
+@pytest.mark.parametrize(
+    ("language", "name"), [("de", "Grüße & Anlässe"), ("en", "Greetings & Occasions")]
+)
+async def test_display_name_follows_the_language(hass: HomeAssistant, language: str, name: str) -> None:
+    hass.config.language = language
+    entry = await _setup(hass)
+    assert entry.title == name
+    device = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)[0]
+    assert device.name == name
+    ids = [e.entity_id for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)]
+    print(sorted(ids))
+
+
+@pytest.mark.parametrize(("title", "expected"), [("Geburtstage", "Greetings & Occasions"), ("Meine Liste", "Meine Liste")])
+async def test_renaming_keeps_entity_ids_and_an_own_title(
+    hass: HomeAssistant, title: str, expected: str
+) -> None:
+    for component in ("http", "frontend", "panel_custom", "websocket_api"):
+        hass.config.components.add(component)
+    entry = MockConfigEntry(domain=DOMAIN, data={}, title=title)
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    old = registry.async_get_or_create(
+        "sensor", DOMAIN, f"{entry.entry_id}_today",
+        config_entry=entry, suggested_object_id="geburtstage_birthdays_today",
+    ).entity_id
+    with patch("custom_components.geburtstage._async_setup_frontend", AsyncMock()):
+        assert await async_setup_component(hass, DOMAIN, {})
+        await hass.async_block_till_done()
+    assert entry.title == expected
+    assert old == "sensor.geburtstage_birthdays_today"
+    assert hass.states.get(old) is not None

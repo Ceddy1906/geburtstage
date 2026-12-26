@@ -28,6 +28,8 @@ from .const import (
     STORAGE_VERSION,
     STYLES,
 )
+from .holiday_manager import HolidayMixin
+from .holidays import clean_texts, clean_voice, normalize_signatures, resolve_voice, signature_text
 from .logic import (
     DEFAULT_REMINDER_TEMPLATE,
     DEFAULT_TEXTS,
@@ -58,6 +60,10 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "texts_personal": None,
     "texts_formal": None,
     "reminder_template": None,
+    "signatures": [],
+    "default_signature": "",
+    "ai_entity": "",
+    "default_voice": "ich",
 }
 
 # Fields of a person that are exposed to every user (card / sensors).
@@ -153,6 +159,10 @@ def normalize_person(data: dict[str, Any], base: dict[str, Any] | None = None) -
         "greeting_notify": notify,
         "reminder_days_1": _clean_days(merged.get("reminder_days_1"), "reminder_days_1"),
         "reminder_days_2": _clean_days(merged.get("reminder_days_2"), "reminder_days_2"),
+        "signature_id": _clean_str(merged.get("signature_id"), "signature_id", 60),
+        "ai_note": _clean_str(merged.get("ai_note"), "ai_note", 500),
+        "custom_texts": clean_texts(merged.get("custom_texts"), "custom_texts"),
+        "voice": clean_voice(merged.get("voice")),
     }
 
 
@@ -199,10 +209,14 @@ def normalize_settings(data: dict[str, Any], base: dict[str, Any]) -> dict[str, 
         "texts_personal": _texts("texts_personal"),
         "texts_formal": _texts("texts_formal"),
         "reminder_template": template,
+        "signatures": normalize_signatures(merged.get("signatures")),
+        "default_signature": _clean_str(merged.get("default_signature"), "default_signature", 60),
+        "ai_entity": _clean_str(merged.get("ai_entity"), "ai_entity", 200),
+        "default_voice": clean_voice(merged.get("default_voice")) or "ich",
     }
 
 
-class GeburtstageManager:
+class GeburtstageManager(HolidayMixin):
     """Owns all persons/settings and drives reminders and congratulations."""
 
     def __init__(self, hass: HomeAssistant) -> None:
@@ -217,6 +231,8 @@ class GeburtstageManager:
         self._daily_unsub: CALLBACK_TYPE | None = None
         self._pending: dict[str, CALLBACK_TYPE] = {}
         self._rng = random.Random()
+        self.occasions: dict[str, dict[str, Any]] = {}
+        self.recipients: dict[str, dict[str, Any]] = {}
 
     # ------------------------------------------------------------------ #
     # Persistence
@@ -232,6 +248,7 @@ class GeburtstageManager:
             _LOGGER.warning("Invalid stored settings, using defaults")
             self.settings = dict(DEFAULT_SETTINGS)
         self.sent = dict(data.get("sent", {}))
+        self._load_holidays(data)
 
     @callback
     def _save(self) -> None:
@@ -243,6 +260,7 @@ class GeburtstageManager:
             "persons": list(self.persons.values()),
             "settings": self.settings,
             "sent": self.sent,
+            **self._holiday_data(),
         }
 
     # ------------------------------------------------------------------ #
@@ -412,6 +430,9 @@ class GeburtstageManager:
         if timing_changed:
             self._cancel_pending()
             self._schedule_daily()
+            # Holiday greetings are re-planned first, so that a changed time never
+            # fires them immediately at real recipients.
+            self.async_replan_holidays()
             if dt_util.now().time() >= _parse_time(settings["send_time"]):
                 self.hass.async_create_task(self.async_run_daily())
         self._notify_listeners()
@@ -425,8 +446,14 @@ class GeburtstageManager:
         lang = self.lang
         desc = describe(person, today or self.today)
         style = person.get("style", "personal")
-        texts = self.settings.get(f"texts_{style}") or DEFAULT_TEXTS[lang][style]
-        return build_greeting_message(person, desc, texts, lang, self._rng)
+        texts = (
+            person.get("custom_texts")
+            or self.settings.get(f"texts_{style}")
+            or DEFAULT_TEXTS[lang][style]
+        )
+        signature = signature_text(self.settings, person.get("signature_id", ""))
+        voice = resolve_voice(self.settings, person)
+        return build_greeting_message(person, desc, texts, lang, self._rng, signature, voice)
 
     def reminder_text(self, person: dict[str, Any], days: int, today: date | None = None) -> str:
         """Return the reminder text for a person."""
@@ -533,12 +560,12 @@ class GeburtstageManager:
         )
 
     async def _async_midnight(self, _now: datetime) -> None:
-        self._notify_listeners()
+        # Plan the day: occasions may have an earlier time than the general one.
+        await self.async_run_daily()
 
     async def _async_started(self, _hass: HomeAssistant) -> None:
-        """Catch up after a restart if today's send time has already passed."""
-        if dt_util.now().time() >= _parse_time(self.settings["send_time"]):
-            await self.async_run_daily()
+        """Plan today and catch up on what became due while Home Assistant was off."""
+        await self.async_run_daily()
 
     async def _async_scheduled(self, _now: datetime) -> None:
         await self.async_run_daily()
@@ -565,6 +592,7 @@ class GeburtstageManager:
             for days in desc["reminder_days"]:
                 if desc["days_until"] == days:
                     await self._async_dispatch("rem", person["id"], days, desc["next_date"], today, now)
+        await self.async_run_holidays()
         cutoff = today - timedelta(days=2)
         self.sent = {
             key: value for key, value in self.sent.items() if date.fromisoformat(value) >= cutoff

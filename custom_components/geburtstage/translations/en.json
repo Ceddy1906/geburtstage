@@ -2,12 +2,12 @@
   "config": {
     "step": {
       "user": {
-        "title": "Birthdays",
-        "description": "Set up the birthday manager. Afterwards open **Birthdays** in the sidebar to add people, choose notifications and edit the message texts."
+        "title": "Greetings & Occasions",
+        "description": "Set up greetings for birthdays, holidays and own occasions. Afterwards open **Greetings & Occasions** in the sidebar to add people, choose notifications and edit the message texts."
       }
     },
     "abort": {
-      "single_instance_allowed": "Birthdays is already set up."
+      "single_instance_allowed": "Greetings & Occasions is already set up."
     }
   },
   "entity": {
@@ -26,7 +26,8 @@
           "event_type": {
             "state": {
               "birthday": "Birthday",
-              "reminder": "Reminder"
+              "reminder": "Reminder",
+              "holiday": "Holiday greeting"
             }
           }
         }

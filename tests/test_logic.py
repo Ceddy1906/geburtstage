@@ -116,7 +116,7 @@ def test_default_texts_render_without_leftover_placeholders():
                 p = person(style=style, salutation=sal)
                 d = logic.describe(p, date(2026, 11, 4))
                 for text in logic.DEFAULT_TEXTS[lang][style]:
-                    msg = logic.render(text, logic.build_context(p, d, lang))
+                    msg = logic.render(logic.apply_voice(text, "wir"), logic.build_context(p, d, lang))
                     assert "{" not in msg, msg
 
 

@@ -1,6 +1,6 @@
 /* Geburtstage – Lovelace card (vanilla web component, no external dependencies) */
 
-const CARD_VERSION = "1.0.1";
+const CARD_VERSION = "1.1.0";
 
 const DEFAULTS = {
   title: "",
@@ -62,7 +62,7 @@ const L10N = {
     e_date_long: "Lang (4. November)",
     e_date_numeric: "Numerisch (04.11.)",
     e_transparent: "Ohne Kartenhintergrund",
-    picker_name: "Geburtstage",
+    picker_name: "Geburtstage (Grüße & Anlässe)",
     picker_desc: "Zeigt die Geburtstage der nächsten Tage mit erreichtem Alter.",
   },
   en: {
@@ -102,7 +102,7 @@ const L10N = {
     e_date_long: "Long (November 4)",
     e_date_numeric: "Numeric (04/11)",
     e_transparent: "No card background",
-    picker_name: "Birthdays",
+    picker_name: "Birthdays (Greetings & Occasions)",
     picker_desc: "Shows the birthdays of the next days with the age reached.",
   },
 };
@@ -400,7 +400,7 @@ else customElements.whenDefined("home-assistant").then(register);
 window.customCards = window.customCards || [];
 window.customCards.push({
   type: "geburtstage-card",
-  name: "Geburtstage",
+  name: "Geburtstage (Grüße & Anlässe)",
   preview: false,
   description: "Zeigt die Geburtstage der nächsten Tage mit erreichtem Alter / Upcoming birthdays with the age reached.",
   documentationURL: "https://github.com/Ceddy1906/geburtstage",

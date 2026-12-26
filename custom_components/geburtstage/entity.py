@@ -1,4 +1,4 @@
-"""Base entity for Geburtstage."""
+"""Base entity of the integration."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity import Entity
 
-from .const import DOMAIN
+from .const import DOMAIN, integration_name
 from .manager import GeburtstageManager
 
 
@@ -22,7 +22,7 @@ class GeburtstageEntity(Entity):
         self._attr_translation_key = key
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry_id)},
-            name="Geburtstage",
+            name=integration_name(manager.hass.config.language),
             entry_type=DeviceEntryType.SERVICE,
         )
 

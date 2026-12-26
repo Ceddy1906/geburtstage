@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/icon.png" alt="Geburtstage" width="160">
+  <img src="assets/icon.png" alt="Grüße & Anlässe" width="160">
 </p>
 
-# 🎂 Geburtstage – Birthday manager for Home Assistant
+# 🎂 Grüße & Anlässe – Greetings & Occasions for Home Assistant
 
 [Deutsch](#deutsch) · [English](#english)
 
@@ -10,17 +10,19 @@
 
 ## Deutsch
 
-Verwalte Geburtstage komfortabel in Home Assistant, lass dich erinnern und gratuliere automatisch – mit zufälligen, zur Anrede passenden Texten.
+Verwalte Geburtstage, Feiertage und eigene Anlässe in Home Assistant, lass dich erinnern und verschicke Grüße automatisch – mit zufälligen, zur Anrede passenden Texten.
 
 ### Funktionen
 
-- **Seitenleisten-Panel „Geburtstage“** mit übersichtlicher Tabelle (Name, Geburtstag, Alter, nächster Termin, Erinnerung, Gratulation) – Personen **hinzufügen, bearbeiten, löschen**, suchen und sortieren.
+- **Seitenleisten-Panel „Grüße & Anlässe“** mit übersichtlicher Tabelle (Name, Geburtstag, Alter, nächster Termin, Erinnerung, Gratulation) – Personen **hinzufügen, bearbeiten, löschen**, suchen und sortieren.
 - **Anrede** (Herr / Frau / Neutral) und **Stil** (persönlich / förmlich) bestimmen die Begrüßung: *Lieber Max*, *Liebe Anna*, *Sehr geehrter Herr Müller*, *Sehr geehrte Frau Meier*.
 - **Gratulation** am Geburtstag über einen **vorhandenen Notify-Dienst oder eine Notify-Entity** – pro Person wählbar. Pro Stil gibt es eine Liste mit 10 Texten (änderbar), pro Gratulation wird zufällig einer gewählt.
 - **Erinnerungen** X Tage vorher (bis zu zwei Werte pro Person, leer = keine Erinnerung).
 - **Eigene Automationen:** Zu jedem Geburtstag und jeder Erinnerung wird ein Ereignis ausgelöst – mit Name, Alter, fertiger Anrede und Text. Ist „Gratulation automatisch senden“ aus, verschickt die Integration nichts: Du bestimmst in deiner Automation selbst über Text und Notify. [Beispiele unten](#automationen-mit-geburtstagen).
 - **Dashboard-Karte** `custom:geburtstage-card` mit visuellem Editor: Zeitraum, Anzahl, Darstellung (Liste / kompakt / Chips), Alter/Datum/Countdown ein- und ausblenden, Hervorhebung für heutige und runde Geburtstage, **am Geburtstag eine Torte statt der Initialen (Symbol frei wählbar)**, „Karte ausblenden wenn leer“, transparenter Hintergrund. Unterstützt das Sections-Raster.
 - **Entities:** Kalender, *Kommende Geburtstage*, *Nächster Geburtstag*, *Geburtstage heute*, *Geburtstags-Ereignis*.
+- **Feiertage und eigene Anlässe** (Weihnachten, Neujahr, …) mit eigenen Empfängern. [Mehr dazu](#feiertage-und-anlässe).
+- **Ich- oder Wir-Form**, mehrere Unterschriften und auf Wunsch **Textvorschläge per KI**.
 - **Import/Export** per CSV und vCard (`.vcf` aus deinen Kontakten).
 - 29. Februar wird in Nicht-Schaltjahren am **1. März** gefeiert. Ist das Geburtsjahr unbekannt, wird kein Alter angezeigt.
 - Deutsch und Englisch.
@@ -28,17 +30,17 @@ Verwalte Geburtstage komfortabel in Home Assistant, lass dich erinnern und gratu
 ### Installation (HACS)
 
 1. HACS → ⋮ → *Benutzerdefinierte Repositories* → URL dieses Repositories, Kategorie **Integration**.
-2. *Geburtstage* installieren und Home Assistant neu starten.
-3. *Einstellungen → Geräte & Dienste → Integration hinzufügen → Geburtstage*.
-4. In der Seitenleiste **Geburtstage** öffnen und Personen anlegen.
+2. *Grüße & Anlässe* installieren und Home Assistant neu starten.
+3. *Einstellungen → Geräte & Dienste → Integration hinzufügen → Grüße & Anlässe*.
+4. In der Seitenleiste **Grüße & Anlässe** öffnen und Personen anlegen.
 
-Die Dashboard-Karte wird automatisch mitgeliefert (keine Ressource nötig). Beim Hinzufügen einer Karte erscheint sie als **Geburtstage** (ganz unten bei den benutzerdefinierten Karten).
+Die Dashboard-Karte wird automatisch mitgeliefert (keine Ressource nötig). Beim Hinzufügen einer Karte erscheint sie als **Geburtstage (Grüße & Anlässe)** (ganz unten bei den benutzerdefinierten Karten).
 
 > **Nach der Installation und nach jedem Update** den Browser mit **Strg + F5** neu laden (Companion-App: *Einstellungen → Companion-App → Fehlerbehebung → Frontend-Cache zurücksetzen*). HA lädt die Karte nur beim Seitenaufbau – ohne Neuladen fehlt sie in der Kartenauswahl.
 
 ### Nachrichten-Platzhalter
 
-Platzhalter stehen in geschweiften Klammern und werden beim Senden durch die Daten der Person ersetzt. Sie funktionieren in den **Gratulationstexten** und im **Erinnerungstext** (Panel → Einstellungen) sowie im Parameter `message` des Services `geburtstage.send_greeting`.
+Platzhalter stehen in geschweiften Klammern und werden beim Senden durch die Daten der Person ersetzt. Sie funktionieren in den **Gratulationstexten** und im **Erinnerungstext** (Panel → Geburtstage → Texte & Erinnerungen) sowie im Parameter `message` des Services `geburtstage.send_greeting`.
 
 | Platzhalter | Wird ersetzt durch | Beispiel |
 |---|---|---|
@@ -55,6 +57,23 @@ Platzhalter stehen in geschweiften Klammern und werden beim Senden durch die Dat
 
 Englisch: `{greeting}`, `{first_name}`, `{last_name}`, `{full_name}`, `{age}`, `{age_ordinal}`, `{salutation}`, `{date}`, `{when}`, `{turning}`, `{days}`.
 Ist das Geburtsjahr unbekannt, ist `{alter}` leer; Gratulationstexte mit `{alter}` werden dann übersprungen.
+
+### Feiertage und Anlässe
+
+Unter **Feiertage** gibt es zwei Bereiche:
+
+- **Empfänger:** eine Person oder Gruppe mit Kanal, Anredeform (persönlich, förmlich, Gruppe), Unterschrift und auf Wunsch eigener Begrüßung und eigenen Texten je Anlass. „Aus Personen übernehmen“ legt Empfänger aus den Geburtstagen an.
+- **Anlässe:** Weihnachten und Neujahr sind vorbereitet, eigene Anlässe mit festem Datum kommen dazu. Je Anlass: Datum, Zeitfenster, Titel, Empfänger und Texte. „Vorschau“ zeigt, wer was bekommt; „Test an mich senden“ geht nur an deinen Erinnerungs-Kanal.
+
+Ein Anlass sendet erst, wenn er **Aktiv** ist. Jeder Empfänger bekommt eine zufällige Zeit im Fenster, ein Kanal wird pro Anlass nur einmal beschickt. Wird ein Anlass gespeichert, dessen Zeit heute schon vorbei ist, wird nichts nachgesendet.
+
+Zusätzliche Platzhalter: `{anlass}`, `{jahr}`, `{neues_jahr}` (im Dezember das folgende Jahr) und `{unterschrift}`.
+
+Für eigene Automationen wird beim Versand das Ereignis **`geburtstage_holiday`** ausgelöst (`occasion`, `occasion_id`, `recipient_id`, `first_name`, `last_name`, `message`, `notify`, `sent`).
+
+**Ich- oder Wir-Form:** `{ich wünsche|wir wünschen}` – links steht die Fassung für einen Absender, rechts die für mehrere. Es gilt die Auswahl bei Person oder Empfänger, sonst die der Unterschrift, sonst die Einstellung.
+
+**KI (optional):** Ist eine `ai_task`-Entität vorhanden, erzeugt „Mit KI erzeugen“ zehn Vorschläge, die du vor dem Speichern prüfen kannst. An den Anbieter gehen nur Anlass, Anredeform und deine Eingabe – keine Namen, Geburtsdaten oder Kanäle. Was du in die Eingabe schreibst, sieht der Anbieter.
 
 ### Automationen mit Geburtstagen
 
@@ -80,11 +99,13 @@ Die Integration löst zur eingestellten Uhrzeit (Standard 08:00) für jeden Gebu
 
 > **Wichtig:** Hat die Person „Gratulation automatisch senden“ eingeschaltet, sendet die Integration die Nachricht selbst. Willst du den Gruß in einer eigenen Automation verschicken, **schalte „Gratulation automatisch senden“ bei dieser Person aus** – sonst bekommt der Empfänger zwei Nachrichten. Das Ereignis wird in beiden Fällen ausgelöst.
 
-Die Notify-Dienste heißen bei dir anders – setze deinen eigenen ein (z. B. `notify.mobile_app_mein_handy`, `notify.signal_marc`). Die Namen der Entitäten hängen von der Sprache bei der Einrichtung ab; im Zweifel unter *Einstellungen → Geräte & Dienste → Geburtstage* nachsehen.
+Die Notify-Dienste heißen bei dir anders – setze deinen eigenen ein (z. B. `notify.mobile_app_mein_handy`, `notify.signal_marc`). Die Namen der Entitäten hängen von der Sprache bei der Einrichtung ab; im Zweifel unter *Einstellungen → Geräte & Dienste → Grüße & Anlässe* nachsehen.
+
+Wer die Integration schon vor Version 1.1 eingerichtet hat, behält die bisherigen Namen mit `geburtstage_` am Anfang, z. B. `sensor.geburtstage_geburtstage_heute`.
 
 #### 1. Eigener Text zum Geburtstag von Hugo Testmann (14.12.2001)
 
-Lege im Panel *Geburtstage* die Person an: Vorname **Hugo**, Nachname **Testmann**, Anrede **Herr**, Geburtsdatum **14.12.2001**, **„Gratulation automatisch senden“ aus**. Dann diese Automation:
+Lege im Panel *Grüße & Anlässe* die Person an: Vorname **Hugo**, Nachname **Testmann**, Anrede **Herr**, Geburtsdatum **14.12.2001**, **„Gratulation automatisch senden“ aus**. Dann diese Automation:
 
 ```yaml
 alias: Hugo Testmann – Geburtstagsgruß
@@ -218,7 +239,7 @@ triggers:
     at: "18:00:00"
 conditions:
   - condition: numeric_state
-    entity_id: sensor.geburtstage_geburtstage_heute
+    entity_id: sensor.grusse_anlasse_geburtstage_heute
     above: 0
 actions:
   - action: scene.turn_on
@@ -252,12 +273,12 @@ Jeder Eintrag in `upcoming.birthdays` enthält `name`, `first_name`, `last_name`
 
 #### Weitere Services
 
-`geburtstage.add_person`, `geburtstage.update_person` und `geburtstage.remove_person` (z. B. um Personen aus einer Automation zu pflegen) – die Felder stehen im Automations-Editor unter *Aktion hinzufügen → Geburtstage*.
+`geburtstage.add_person`, `geburtstage.update_person` und `geburtstage.remove_person` (z. B. um Personen aus einer Automation zu pflegen) – die Felder stehen im Automations-Editor unter *Aktion hinzufügen → Grüße & Anlässe*.
 
 ### Hinweise
 
 - **Zeitfenster:** Unter *Einstellungen* gibt es „Uhrzeit … (ab)“ und optional „Zeitfenster bis“. Ohne „bis“ gehen alle Nachrichten genau zur eingestellten Uhrzeit raus (Standard 08:00). Mit „bis“ wird **jede Nachricht zu einer zufälligen Uhrzeit** in diesem Fenster gesendet, z. B. 08:00–11:00; das wirkt weniger automatisch. Die Zeit ist pro Person und Tag festgelegt und ändert sich auch nach einem Neustart nicht. Das Ereignis für eigene Automationen wird zum selben Zeitpunkt ausgelöst. Das Fenster muss am selben Tag enden.
-- **Titel optional:** Unter *Einstellungen* haben „Titel Gratulation“ und „Titel Erinnerung“ je einen Schalter **„Titel mitsenden“**. Ausgeschaltet wird nur der Nachrichtentext gesendet – praktisch für Messenger wie Signal, die keinen Titel anzeigen.
+- **Titel optional:** Unter *Geburtstage → Texte & Erinnerungen* haben „Titel Gratulation“ und „Titel Erinnerung“ je einen Schalter **„Titel mitsenden“**. Ausgeschaltet wird nur der Nachrichtentext gesendet – praktisch für Messenger wie Signal, die keinen Titel anzeigen.
 - Die Daten liegen lokal in `.storage/geburtstage.data` und sind Teil deiner Home-Assistant-Backups.
 - Gratulationen und Erinnerungen werden täglich zur eingestellten Uhrzeit versandt; nach einem Neustart wird nachgeholt, aber nie doppelt gesendet.
 
@@ -265,17 +286,19 @@ Jeder Eintrag in `upcoming.birthdays` enthält `name`, `first_name`, `last_name`
 
 ## English
 
-Manage birthdays in Home Assistant, get reminders and send congratulations automatically using random texts that match the salutation.
+Manage birthdays, holidays and own occasions in Home Assistant, get reminders and send greetings automatically using random texts that match the salutation.
 
 ### Features
 
-- **Sidebar panel “Geburtstage”** with a clear table – **add, edit, delete**, search and sort people.
+- **Sidebar panel “Greetings & Occasions”** with a clear table – **add, edit, delete**, search and sort people.
 - **Salutation** (Mr. / Ms. / neutral) and **style** (personal / formal) select the greeting: *Dear Max*, *Dear Mr. Smith*, …
 - **Congratulation** on the birthday via an **existing notify service or notify entity**, chosen per person. Ten editable texts per style, one picked at random each time.
 - **Reminders** X days before (up to two values per person, empty = none).
 - **Your own automations:** every birthday and reminder fires an event with name, age, ready-made greeting and text. With “send greeting automatically” off the integration sends nothing – you decide text and notify in your automation. [Examples below](#automations-with-birthdays).
 - **Dashboard card** `custom:geburtstage-card` with visual editor (range, count, list / compact / chips layout, show or hide age / date / countdown, highlight today and round birthdays, **a cake instead of the initials on the birthday (icon freely selectable)**, hide when empty, transparent background, Sections grid support).
 - **Entities:** calendar, upcoming birthdays, next birthday, birthdays today, birthday event.
+- **Holidays and own occasions** (Christmas, New Year, …) with their own recipients. [More](#holidays-and-occasions).
+- **I or we**, several signatures and optional **AI text suggestions**.
 - **Import/export** via CSV and vCard.
 - 29 February is celebrated on **1 March** in non-leap years.
 - German and English.
@@ -283,17 +306,17 @@ Manage birthdays in Home Assistant, get reminders and send congratulations autom
 ### Installation (HACS)
 
 1. HACS → ⋮ → *Custom repositories* → this repository URL, category **Integration**.
-2. Install *Geburtstage*, restart Home Assistant.
-3. *Settings → Devices & services → Add integration → Geburtstage*.
-4. Open **Geburtstage** in the sidebar and add people.
+2. Install *Grüße & Anlässe*, restart Home Assistant.
+3. *Settings → Devices & services → Add integration → Greetings & Occasions*.
+4. Open **Greetings & Occasions** in the sidebar and add people.
 
-The dashboard card is bundled automatically (no resource needed). It appears as **Geburtstage** at the bottom of the custom cards.
+The dashboard card is bundled automatically (no resource needed). It appears as **Birthdays (Greetings & Occasions)** at the bottom of the custom cards.
 
 > **After installing and after every update** reload the browser with **Ctrl + F5** (companion app: *Settings → Companion app → Troubleshooting → Reset frontend cache*). Home Assistant only loads the card when the page is loaded – without a reload it is missing from the card picker.
 
 ### Message placeholders
 
-Placeholders are written in curly braces and replaced with the person's data when the message is sent. They work in the **greeting texts** and the **reminder text** (panel → Settings) and in the `message` parameter of the `geburtstage.send_greeting` service.
+Placeholders are written in curly braces and replaced with the person's data when the message is sent. They work in the **greeting texts** and the **reminder text** (panel → Birthdays → Texts & reminders) and in the `message` parameter of the `geburtstage.send_greeting` service.
 
 | Placeholder | Replaced by | Example |
 |---|---|---|
@@ -310,6 +333,23 @@ Placeholders are written in curly braces and replaced with the person's data whe
 
 The German names (`{gruss}`, `{name}`, `{alter}`, …) work as well. If the year of birth is unknown, `{age}` is empty and greeting texts containing it are skipped.
 
+### Holidays and occasions
+
+The **Holidays** tab has two parts:
+
+- **Recipients:** a person or group with channel, form of address (personal, formal, group), signature and optionally an own salutation line and own texts per occasion. “Take from people” creates recipients from the birthdays.
+- **Occasions:** Christmas and New Year are prepared, own occasions with a fixed date can be added. Per occasion: date, time window, title, recipients and texts. “Preview” shows who gets what; “Send test to me” only reaches your reminder channel.
+
+An occasion only sends when it is **active**. Every recipient gets a random time inside the window, and a channel is used only once per occasion. Saving an occasion whose time has already passed today sends nothing.
+
+Additional placeholders: `{occasion}`, `{year}`, `{new_year}` (the coming year in December) and `{signature}`.
+
+For your own automations every greeting fires **`geburtstage_holiday`** (`occasion`, `occasion_id`, `recipient_id`, `first_name`, `last_name`, `message`, `notify`, `sent`).
+
+**I or we:** `{I wish|we wish}` – left for one sender, right for several. The choice of the person or recipient applies, otherwise that of the signature, otherwise the setting.
+
+**AI (optional):** with an `ai_task` entity, “Generate with AI” suggests ten texts you can check before saving. Only the occasion, form of address and your input are sent – no names, birth dates or channels. Whatever you type there is seen by the provider.
+
 ### Automations with birthdays
 
 At the configured time (default 08:00) the integration fires **`geburtstage_birthday`** for every birthday and **`geburtstage_reminder`** for every reminder. Both exist as bus events (trigger type *Event*) and as the entity *Birthday event* (trigger type *State*; the data is then in `trigger.to_state.attributes`).
@@ -319,6 +359,8 @@ At the configured time (default 08:00) the integration fires **`geburtstage_birt
 > **Important:** if “send greeting automatically” is on for a person, the integration sends the message itself. To send it from your own automation, **turn that option off for this person**, otherwise the recipient gets two messages. The event fires in both cases.
 
 Replace the notify services with your own (e.g. `notify.mobile_app_my_phone`). Entity names depend on the language used at setup.
+
+Setups made before version 1.1 keep their entity names starting with `geburtstage_`, e.g. `sensor.geburtstage_birthdays_today`.
 
 #### 1. Own text for Hugo Testmann's birthday (14 Dec 2001)
 
@@ -403,7 +445,7 @@ triggers:
     at: "18:00:00"
 conditions:
   - condition: numeric_state
-    entity_id: sensor.geburtstage_birthdays_today
+    entity_id: sensor.greetings_occasions_birthdays_today
     above: 0
 actions:
   - action: scene.turn_on
@@ -436,7 +478,7 @@ Other services: `geburtstage.add_person`, `geburtstage.update_person`, `geburtst
 ### Notes
 
 - **Time window:** in the settings you find “Time … (from)” and an optional “Time window until”. Without “until” all messages are sent exactly at the configured time (default 08:00). With “until” **every message is sent at a random time** inside the window, e.g. 08:00–11:00, which feels less automatic. The time is fixed per person and day and does not change after a restart. The event for your own automations fires at the same moment. The window must end on the same day.
-- **Optional titles:** in the settings “Greeting title” and “Reminder title” each have a switch **“Send the title”**. When off, only the message text is sent – handy for messengers such as Signal that do not show a title.
+- **Optional titles:** under *Birthdays → Texts & reminders* “Greeting title” and “Reminder title” each have a switch **“Send the title”**. When off, only the message text is sent – handy for messengers such as Signal that do not show a title.
 - Data is stored locally in `.storage/geburtstage.data` and included in your Home Assistant backups.
 - Greetings and reminders are sent daily at the configured time; after a restart missed ones are caught up, but never sent twice.
 
